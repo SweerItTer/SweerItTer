@@ -1,43 +1,81 @@
-<h1 align="center">你好，我是 SweerItTer</h1>
-
-<p align="center">嵌入式视觉 · 图像处理 · 多线程调度 · 系统优化</p>
-
-<p align="center">
-  <code>C++</code> <code>Rust</code> <code>Python</code> <code>Qt</code> <code>Linux</code> <code>WSL2</code>
-</p>
-
-## 最近在折腾
-
-- **[BilibiliAnimeDownloader](https://github.com/SweerItTer/BilibiliAnimeDownloader)**　用 Rust 重写了 [PyQt 版](https://github.com/SweerItTer/BilibiliAnimeDownloader/tree/v1.0)，把搜索、下载和音视频合并抽成了 `bili_core`。[Linux CLI](https://github.com/SweerItTer/BilibiliAnimeDownloader/releases/tag/v2.0.0-alpha.6) 已发布 Alpha 版，[Windows 桌面端](https://github.com/SweerItTer/BilibiliAnimeDownloader/tree/main/gui) 正在用 egui 开发。
-- **[rust-grep-demo](https://github.com/SweerItTer/rust-grep-demo)**　拿 `grep` 练 Rust。用 Rayon 并行搜文件，给命中的词上色时[复用匹配位置](https://github.com/SweerItTer/rust-grep-demo/blob/9f4d4dc7652ca64b98272db0f1e6fc96e82e196b/src/grep.rs#L178-L195)，同一行只搜一遍。
-- **游戏企划**　在做前期调研，拆解小说和游戏里的人物关系与剧情。用[自己写的 Skill](https://github.com/SweerItTer/claude-config/tree/main/skills/research-cultural-works) 整理资料。
-
-## 嵌入式视觉
-
-**[EdgeVision](https://github.com/SweerItTer/EdgeVision-app)**　跑在 RK356x 上的低延迟视频处理系统。支持 4K 采集与显示、目标检测、拍照、录像和 HDMI 热插拔。
-
-**[utilsCore](https://github.com/SweerItTer/utilsCore)**　EdgeVision 的 C++ 底层库。用 DMA-BUF 共享图像缓冲区，串起 V4L2 采集、RGA 图像处理、DRM 显示和 MPP 编码。
-
-[RGA 示例](https://github.com/SweerItTer/utilsCore/blob/main/examples/rga_dmabuf_demo.cpp) · [线程池](https://github.com/SweerItTer/utilsCore/blob/main/examples/threadpool_scale_demo.cpp) · [视觉管线](https://github.com/SweerItTer/EdgeVision-app/blob/master/src/pipeline/visionPipeline.cpp) · [显示管理](https://github.com/SweerItTer/EdgeVision-app/blob/master/src/pipeline/displayManager.cpp)
-
-<details>
-<summary>早期项目 · 相机驱动、Qt 与图像识别</summary>
-
-- [Qt_with_v4l2](https://github.com/SweerItTer/Qt_with_v4l2)　用 Qt 预览 V4L2 采集的画面。
-- [MVS_Subdevelop](https://github.com/SweerItTer/MVS_Subdevelop)　工业相机实时预览和参数调节。
-- [FaceRecognition](https://github.com/SweerItTer/facerecognition)　用 Qt、YOLOv8 和 FaceNet 做的人脸识别上位机。
-- [imx415_about](https://github.com/SweerItTer/imx415_about)　在 RK3566 上移植 IMX415 的记录。
-
-</details>
-
-## 自己用的小工具
-
-| 项目 | 用来干什么 |
-| --- | --- |
-| [RustNFS](https://github.com/SweerItTer/rustnfs) | 把 Windows 目录共享给 Linux 开发板。另有 [WSL 挂载笔记](https://sweeritter.github.io/article.html?id=wsl_nfs_board_mount_summary)。 |
-| [Bilibili2Bangumi](https://github.com/SweerItTer/Bilibili2Bangumi) | 把 B 站的追番列表同步到 Bangumi，省得一部一部手动加。 |
-| [claude-config](https://github.com/SweerItTer/claude-config) | 一键迁移 Claude Code 配置、规则和 Skills。 |
+<div align="center">
+  <h1>你好，我是 SweerItTer 👋</h1>
+  <p><em>嵌入式视觉、图像处理、多线程调度 和 系统优化 爱好者</em></p>
+  <br/>
+  
+  ![C](https://img.shields.io/badge/C-%2300599C?style=flat-square&logo=c&logoColor=white)
+  ![C++14](https://img.shields.io/badge/C%2B%2B14-%2300599C?style=flat-square&logo=c%2B%2B&logoColor=white)
+  ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+  ![Qt](https://img.shields.io/badge/Qt-41CD52?style=flat-square&logo=qt&logoColor=white)
+  ![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
+  ![WSL2](https://img.shields.io/badge/WSL2-Ubuntu%2022.04-orange?style=flat-square&logo=ubuntu)
+  ![Bash](https://img.shields.io/badge/Bash-%23121011?style=flat-square&logo=gnu-bash&logoColor=white)
+  ![Docker](https://img.shields.io/badge/Docker-%230db7ed?style=flat-square&logo=docker&logoColor=white)
+  ![CMake](https://img.shields.io/badge/CMake-%23008FBA?style=flat-square&logo=cmake&logoColor=white)
+  ![GitHub](https://img.shields.io/badge/GitHub-%23121011?style=flat-square&logo=github&logoColor=white)
 
 ---
 
-[个人博客](https://sweeritter.github.io/blog.html) · [全部仓库](https://github.com/SweerItTer?tab=repositories) · 欢迎交流，一起踩坑。
+## 🌱 计划深入
+
+![HTML5](https://img.shields.io/badge/HTML5-%23E34F26?style=flat-square&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-%231572B6?style=flat-square&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-%23F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![WeChat MiniProgram](https://img.shields.io/badge/WeChat%20MiniProgram-07C160?style=flat-square&logo=wechat&logoColor=white)
+![HTTP / REST](https://img.shields.io/badge/HTTP%20%2F%20REST-005571?style=flat-square)
+![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+
+---
+
+## 📌 项目预览
+
+| 项目 | 简介 | 技术栈 | 公开状态 |
+|------|------|--------|--------|
+| [🎬 BilibiliAnimeDownloader](https://github.com/SweerItTer/BilibiliAnimeDownloader/blob/UI-version/README.md) | 基于 PyQt5 的 BiliBili 动画多线程下载器 | PyQt + 爬虫 | 是 |
+| [🤖 FaceRecognition](https://github.com/SweerItTer/facerecognition) | 基于 Qt 的人脸识别 PC 上位机程序 | Qt + Yolov8 + FaceNet + Mysql | 是 |
+| [📷 MVS_Subdevelop](https://github.com/SweerItTer/MVS_Subdevelop) | 基于 MVS SDK 的工业相机控制套件，支持多厂商相机统一接入、实时图像采集与参数可视化配置 | MVS SDK + Qt + CMake | 是 |
+| [🧬 utilsCore](https://github.com/SweerItTer/utilsCore) | DAMBUF 数据链路核心 + 通用模块库 | V4L2 + RGA + DRM + MPP + udev + epoll | 是 |
+| [🧬 EdgeVision](https://github.com/SweerItTer/EdgeVision-app) | 低延迟零拷贝链路 | utilsCore + RKNN + OpenGL ES + QT5 + HDMI | 否 |
+
+---
+</div>
+
+
+## 🛠 当前进行中
+
+### 📡 Project A: WiFi Stream + TCP Control Service
+- 嵌入式设备侧 **TCP Server 设计**
+  - 指令驱动的状态控制（start / stop / record / capture）
+  - 独立进程与生命周期管理
+- WiFi 视频推流链路构建
+  - Headless / Display 模式下的链路切换
+  - 网络抖动与延迟行为分析
+
+---
+
+### 📱 Project B: WeChat Mini Program (Learning Project)
+- 基于 **Vue3 + Node.js + Java + MySQL** 的简单前后端项目
+- 功能聚焦：
+  - 基础查表逻辑
+  - 前后端接口联调
+  - 完整开发流程理解（而非功能复杂度）
+- 目标：
+  - 理解 Web / 小程序工程化流程
+  - 为后续设备管理界面做技术储备
+
+---
+
+## 📬 交流与讨论
+
+如果你也在做：
+
+- 嵌入式视觉系统  
+- 视频流、显示管线或 AI 推理部署  
+- 底层性能分析与系统调优  
+
+欢迎交流，互相学习，一起踩坑。
+
+---
+
+<!-- 活动图 -->
+[![My github activity graph](https://github-readme-activity-graph.vercel.app/graph?username=SweerItTer&theme=high-contrast&custom_title=Activity%20graph&hide_border=true)](https://github.com/ashutosh00710/github-readme-activity-graph)

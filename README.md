@@ -2,9 +2,12 @@
 
 我是 MouJ。平时用 C 和 C++ 折腾嵌入式 Linux，最近在用 Rust 手写一个 grep。
 
+[![点击打开掌机](./docs/assets/console.svg)](https://sweeritter.github.io/console/)
+
+[打开掌机](https://sweeritter.github.io/console/)　<sub>四向移动，中心确认。长按中心可切换明暗。</sub>
+
 <details>
-<summary><strong>Projects</strong>　<sub>点此展开目录</sub><br>
-<img src="./docs/assets/console.svg" width="100%" alt="点阵掌机和项目目录"></summary>
+<summary><strong>Projects</strong>　<sub>在这里展开目录</sub></summary>
 
 <details>
 <summary>EdgeVision　RK356x 上的采集、推理和显示</summary>
@@ -159,8 +162,6 @@
 </details>
 
 </details>
-
-[获取离线掌机](./SweerItTer-offline.zip)　<sub>解压后用浏览器打开，即可操作圆盘。</sub>
 
 我喜欢在一帧画面上较劲。从摄像头一路追到屏幕，能省掉一次内存拷贝，我就觉得这工夫没白花。
 

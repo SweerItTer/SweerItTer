@@ -3,33 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f6f3">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="MouJ 的嵌入式视觉项目、Rust 练习和《灯泡》。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <title>@@NAME@@</title>
+<script>
+try {
+  const mode = localStorage.getItem('sweeritter.lcd.theme');
+  if (mode === 'dark' || mode === 'light') document.documentElement.dataset.theme = mode;
+} catch {}
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<header>
-    <h1>@@NAME@@</h1>
-    <p>@@INTRO@@</p>
-</header>
-<section aria-label="作品目录">
-    <div class="device" id="device">
+<main aria-label="点阵掌机">
+    <div class="device">
         <picture class="shell">
-            <source media="(max-width:640px)" srcset="assets/portrait.svg">
+            <source media="(max-width:640px) and (orientation:portrait)" srcset="assets/portrait.svg">
             <img src="assets/shell.svg" alt="" draggable="false">
         </picture>
-        <svg class="lcd" viewBox="0 0 588 252" width="588" height="252" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path id="pixels" fill="#242b23" d=""/></svg>
-        <button type="button" id="pad" aria-describedby="guide" aria-label="圆盘，四向移动，中心确认。长按中心打开菜单。聚焦圆盘后也可以用方向键、回车和 Escape。"></button>
+        <div class="lcd">
+            <svg id="menu" viewBox="0 0 588 252" aria-hidden="true"><path id="pixels"/></svg>
+            <div id="reader" hidden>
+                <article id="text"></article>
+                <svg viewBox="0 0 588 40" aria-hidden="true"><path id="pager"/></svg>
+            </div>
+            <p id="notice" role="status" hidden></p>
+            <noscript>请打开 JavaScript 后再试。</noscript>
+        </div>
+        <button type="button" id="pad" aria-describedby="guide" aria-label="圆盘，四向移动，中心确认。长按中心打开菜单和主题选项。也可用方向键、回车和 Esc。"></button>
     </div>
-    <p id="guide">点圆盘边缘移动，点中心确认，长按中心打开菜单。</p>
+    <p id="guide" class="sr">点圆盘边缘移动，点中心确认，长按中心打开菜单。</p>
     <input type="file" id="configFile" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true">
     <output id="announce" class="sr" aria-live="polite"></output>
-</section>
-<article id="text" aria-live="polite"></article>
-<noscript>启用 JavaScript 后即可操作圆盘。仓库中的 README 也能直接展开阅读。</noscript>
 </main>
 <script>const asciiFont = @@FONT@@;</script>
 <script type="application/json" id="initial-menu">@@DATA@@</script>

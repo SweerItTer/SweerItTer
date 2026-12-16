@@ -6,7 +6,11 @@
   const web=!standalone && ['http:','https:'].includes(location.protocol);
   const template=standalone?document.documentElement.cloneNode(true):null;
   const builtin=$('initial-menu').textContent;
-  const menuPath='menu.json';
+  // The blog serves the player. The profile repository owns the editable menu.
+  const onPages=location.hostname==='sweeritter.github.io';
+  const menuPath=onPages
+    ? 'https://raw.githubusercontent.com/SweerItTer/SweerItTer/refs/heads/profile/lcd-menu/docs/menu.json'
+    : 'menu.json';
   const key='sweeritter.lcd.1';
   let saved={favs:[],endings:[]}, persistent=true;
   try {
@@ -19,25 +23,31 @@
     try {localStorage.setItem(key,JSON.stringify(saved))} catch{persistent=false}
   }
   let model,current,offset=0,overlay=null,options=[],shown=null,links=[],timer,loading=0;
+  let reading=false,page=0,started=false;
+  const notice=$('notice'), reader=$('reader');
   const homePage=()=>current===model.root;
   const isGrid=()=>homePage()&&current.items.length>0;
   function message(str,bad=false) {
     clearTimeout(timer);
     guide.textContent=str;
-    guide.classList.toggle('error',bad);
-    if(!bad)timer=setTimeout(instructions,2450);
+    notice.hidden=false;
+    notice.textContent=str;
+    timer=setTimeout(instructions,bad?6000:2100);
   }
   function instructions() {
     clearTimeout(timer);
-    guide.classList.remove('error');
+    notice.hidden=true;
+    if(reading&&!overlay){guide.textContent='上下翻页，中心关闭，左侧返回。';return}
     const target=options[offset]?.target;
     const host=target?.url?'将打开 '+new URL(target.url).host+'。':'';
     let msg=overlay?'上下选择，中心确认，左侧返回。':isGrid()?'圆盘边缘移动，中心确认，长按中心打开菜单。':'上下选择，左侧返回，中心确认，长按菜单。';
-    if (!overlay&&links.length)msg='长按中心从 Links 打开文中链接，左侧返回。';
+    if(!overlay&&!isGrid()&&shown?.md)msg+='右侧阅读说明。';
     guide.textContent=(!overlay&&host)?host+'中心确认，左侧返回。':msg;
   }
   function show(node,selected=0) {
     overlay=null;current=node;offset=selected;
+    reading=Boolean(node.track && node.md && !node.items.length);
+    page=0;
     options=Pocket.choices(node);
     if(node.track&&!saved.endings.includes(node.id)) {saved.endings.push(node.id);persist()}
     draw();
@@ -45,6 +55,7 @@
   function home(){show(model.root)}
   function back() {
     if (overlay) {overlay=overlay.previous;draw();return}
+    if (reading && !current.track) {reading=false;draw();return}
     if (current.parent) show(current.parent,current.position);
     else home();
   }
@@ -63,20 +74,40 @@
     else if(o.nav==='home')home();
     else back();
   }
+  function showText(){
+    overlay=null;reading=true;page=0;draw();
+  }
+  function paginate(){
+    if(!reading || overlay || !text.clientWidth)return;
+    const count=Math.max(1,Math.round(text.scrollWidth/text.clientWidth));
+    page=Math.min(Math.max(0,page),count-1);
+    text.scrollLeft=page*text.clientWidth;
+    const info=count>1?'^ v  '+(page+1)+'/'+count:'';
+    $('pager').setAttribute('d',Pocket.path(['< back'+info.padStart(17)],asciiFont));
+    $('announce').textContent=shown.label+'，第 '+(page+1)+' 页，共 '+count+' 页';
+  }
+  window.addEventListener('resize',paginate);
+  text.addEventListener('load',paginate,true);
+  document.fonts?.ready.then(paginate);
   function draw() {
     const selected=options[offset]?.target;
     const content=selected?.url && selected.md ? selected : current;
     if(content!==shown) {
       links=showMarkdown(text,content.md);
       shown=content;
+      page=0;
     }
+    reader.hidden=!reading||!!overlay;
+    $('menu').toggleAttribute('hidden',!reader.hidden);
+    if(!reader.hidden){paginate();instructions();return}
     let rows;
     if(overlay)rows=Pocket.list(overlay.title,overlay.choices.map(c=>c.label),overlay.cursor);
     else if(isGrid())rows=Pocket.deck(current,offset);
     else {
       const tracked=current.items.filter(n=>n.track);
       const progress=tracked.length ? tracked.filter(n=>saved.endings.includes(n.id)).length+'/'+tracked.length : '';
-      rows=Pocket.list(current.label,options.map(o=>o.label),offset,current.lcd,progress);
+      const title=current.label+(shown.md?' Read >':'');
+      rows=Pocket.list(title,options.map(o=>o.label),offset,current.lcd,progress);
     }
     $('pixels').setAttribute('d',Pocket.path(rows,asciiFont));
     const selection=active();
@@ -87,6 +118,19 @@
     overlay={title,choices,cursor:0,previous:overlay};draw();
   }
   const action=(label,run)=>({label,run});
+  function themeMenu(){
+    const root=document.documentElement;
+    const mode=root.getAttribute('data-theme')||'auto';
+    const choices=['Auto','Light','Dark'].map(label=>{
+      const value=label.toLowerCase();
+      return action(label+(mode===value?' *':''),()=>{
+        root.setAttribute('data-theme',value);
+        try {localStorage.setItem('sweeritter.lcd.theme',value)} catch {}
+        overlay=null;draw();
+      });
+    });
+    popup('Theme',[...choices,action('back',back)]);
+  }
   function favorite(target) {
     const id=target.id, added=!saved.favs.includes(id);
     if(added)saved.favs.push(id);else saved.favs=saved.favs.filter(k=>k!==id);
@@ -101,13 +145,16 @@
     overlay=null;draw();
     try {await navigator.clipboard.writeText(url);message('链接已复制。')}
     catch{const p=document.createElement('p');p.className='source';p.textContent=url;
-      text.querySelector('.source')?.remove();text.prepend(p);message('链接已显示在下方。')}
+      text.querySelector('.source')?.remove();text.prepend(p);showText()}
   }
   function context() {
     if (overlay){back();return}
     const selected=options[offset].target;
     const target=isGrid()?selected:current;
-    const choices=[];
+    const choices=[action('Theme',themeMenu)];
+    if(shown.md)choices.push(action(reading?'close text':'Read',()=>{
+      if(reading){overlay=null;reading=false;draw()}else showText();
+    }));
     const link=selected?.url||target?.url||target?.items.find(n=>n.url)?.url;
     if(!web) choices.push(action('load JSON',chooseFile));
     if(target!==model.root)choices.push(action(homePage()?'open':'home',homePage()?()=>{overlay=null;draw();follow(target)}:home));
@@ -123,7 +170,14 @@
     popup('Menu',choices);
   }
   function act(direction) {
+    started=true;
     if(direction==='menu'){context();return}
+    if(!overlay && reading){
+      if(direction==='left'){back();return}
+      if(direction==='center'||direction==='right'){reading=false;draw();return}
+      page+=direction==='up'?-1:1;paginate();return;
+    }
+    if(!overlay && !isGrid() && direction==='right' && shown.md){showText();return}
     if(direction==='center'){activate();return}
     if(direction==='left' && (overlay || !isGrid())) {back();return}
     if(overlay)overlay.cursor=Pocket.step(overlay.cursor,overlay.choices.length,direction);
@@ -137,9 +191,6 @@
     model=next;
     shown=null;
     document.title=model.name;
-    document.querySelector('header h1').textContent=model.name;
-    const intro=document.querySelector('header p');
-    intro.textContent=model.intro;intro.hidden=!model.intro;
     home();
     if(notice)message(notice);
   }
@@ -149,11 +200,20 @@
   async function refresh(manual=true) {
     const ticket=++loading;
     try {
-      const reply=await fetch(menuPath,{cache:'no-store'});
+      const opts={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
+      let reply=await fetch(menuPath,opts);
+      if(onPages && reply.status===404){
+        // A merged preview branch may be deleted. The default branch then holds the menu.
+        reply=await fetch('https://raw.githubusercontent.com/SweerItTer/SweerItTer/HEAD/docs/menu.json',opts);
+      }
       if(!reply.ok)throw Error('menu.json 读取失败，HTTP '+reply.status);
       const raw=await reply.text();
-      if(ticket===loading)install(raw,manual?'已重新读取 menu.json。':'');
-    } catch(e) {if(ticket===loading)fail(e)}
+      // Never reset an active game when the initial request arrives late.
+      if(ticket===loading && (manual||!started))install(raw,manual?'已重新读取 menu.json。':'');
+    } catch(e) {
+      if(ticket===loading && manual)fail(e);
+      else if(ticket===loading)console.warn('使用内置菜单。',e.message);
+    }
   }
   async function loadFile(file) {
     if(!file)return;
@@ -180,8 +240,7 @@
     const html=template.cloneNode(true);
     html.querySelector('#initial-menu').textContent=JSON.stringify(model.data).replaceAll('<','\\u003c');
     html.querySelector('title').textContent=model.name;
-    html.querySelector('h1').textContent=model.name;
-    html.querySelector('header p').textContent=model.intro;
+    html.removeAttribute('data-theme');
     download('SweerItTer.html','text/html','<!doctype html>\n'+html.outerHTML);
   }
   pad.addEventListener('dragover',e=>{e.preventDefault();pad.classList.add('drag')});
@@ -204,6 +263,7 @@
   const position={up:[50,7],right:[93,50],down:[50,93],left:[7,50],center:[50,50]};
   function begin(id,area) {
     if (!area||held) return;
+    started=true;
     const press=held={id,area,used:false};
     const [x,y]=position[area];
     pad.style.setProperty('--x',x+'%');pad.style.setProperty('--y',y+'%');

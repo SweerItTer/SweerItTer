@@ -11,7 +11,7 @@ import hardware
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT/'docs'
 ART = SITE/'assets'
-PAGES = 'https://sweeritter.github.io/SweerItTer/'
+PAGES = 'https://sweeritter.github.io/console/'
 esc = html.escape
 IMAGE = re.compile(r'!\[([^\]]*)\]\((?:\./)?(?:docs/)?(assets/[a-zA-Z0-9_-]+\.(?:svg|png|jpg|gif|webp))\)',re.I)
 MIME = {'.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.gif':'image/gif'}
@@ -66,8 +66,9 @@ def parse(source):
 def render(menu,mode):
     out=['# '+esc(menu['name'])]
     if menu['intro']:out.append(esc(menu['intro']))
-    if mode=='pages':
-        out.extend(['[![打开掌机](./docs/assets/console.svg)]('+PAGES+')','点圆盘边缘移动，点中心确认，长按中心打开菜单。'])
+    if mode!='solo':
+        out.append('[![点击打开掌机](./docs/assets/console.svg)]('+PAGES+')')
+        out.append('[打开掌机]('+PAGES+')　<sub>四向移动，中心确认。长按中心可切换明暗。</sub>')
     def md(node):
         def img(match):
             return '' if mode=='solo' else '!['+match[1]+'](./docs/'+match[2]+')'
@@ -90,12 +91,9 @@ def render(menu,mode):
             children(child)
             out.append('</details>')
     if menu['items']:
-        im='<br>\n<img src="./docs/assets/console.svg" width="100%" alt="点阵掌机和项目目录">' if mode=='github' else ''
-        out.append('<details>\n<summary><strong>'+esc(menu['label'])+'</strong>　<sub>点此展开目录</sub>'+im+'</summary>')
+        out.append('<details>\n<summary><strong>'+esc(menu['label'])+'</strong>　<sub>在这里展开目录</sub></summary>')
         children(menu)
         out.append('</details>')
-    if mode=='github':
-        out.append('[获取离线掌机](./SweerItTer-offline.zip)　<sub>解压后用浏览器打开，即可操作圆盘。</sub>')
     md(menu)
     return '\n\n'.join(out)+'\n'
 
@@ -122,15 +120,16 @@ def inline(page):
 def main():
     data,menu=parse(read(SITE/'menu.json'))
     hardware.build(menu)
-    parts={'NAME':esc(menu['name']),'INTRO':esc(menu['intro']),'FONT':json.dumps(hardware.FONT),
+    parts={'NAME':esc(menu['name']),'FONT':json.dumps(hardware.FONT),
            'DATA':json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')}
-    page=re.sub('@@(NAME|INTRO|FONT|DATA)@@',lambda m:parts[m[1]],read(ROOT/'tools/layout.html.in'))
+    page=re.sub('@@(NAME|FONT|DATA)@@',lambda m:parts[m[1]],read(ROOT/'tools/layout.html.in'))
     offline=inline(page)
-    for suffix,mode in [('', 'github'),('-pages','pages'),('-solo','solo')]:
+    for suffix,mode in [('', 'github'),('-solo','solo')]:
         write(ROOT/('README'+suffix+'.md'),render(menu,mode))
     write(SITE/'index.html',page)
     with zipfile.ZipFile(ROOT/'SweerItTer-offline.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        z.writestr('SweerItTer.html',offline.encode('utf-8'))
+        item=zipfile.ZipInfo('SweerItTer.html')
+        z.writestr(item,offline.encode('utf-8'),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     print('README、封面、站点与离线版已更新。')
 
 

@@ -1,4 +1,5 @@
 """Render a single shallow thumb surface and a two-tone dot matrix as SVG."""
+import html
 import json
 import random
 from pathlib import Path
@@ -9,6 +10,10 @@ BASE = '#bdc6ad'
 OFF = '#b7c1a7'
 ON = '#242b23'
 FONT = json.loads((Path(__file__).resolve().parent / 'ascii.json').read_text(encoding='utf-8'))
+
+
+# UI bitmaps derived from LCD 12, see docs/assets/font-LICENSE.txt.
+FONT.update(json.loads((Path(__file__).resolve().parent / 'han.json').read_text(encoding='utf-8')))
 
 
 def gradient(name, stops, axis='x1="0" y1="0" x2=".4" y2="1"'):
@@ -74,32 +79,54 @@ def dial():
 
 
 def static_lcd(menu):
-    def fit(s, limit):
-        return s if len(s)<=limit else s[:limit-1]+'~'
-    apps=menu['items']
+    def width(s):
+        return sum(1 if ord(c)<128 else 2 for c in s)
+    def fit(s,limit):
+        if width(s)<=limit:return s
+        out=''
+        for c in s:
+            if width(out+c)>=limit:break
+            out+=c
+        return out+'~'
+    def pad(s,n):
+        return s+' '*(n-width(s))
+    zh=menu['lang']=='zh'
+    apps=[a['label'] for a in menu['items']]
+    if menu['md']:apps.append(menu['readLabel'])
+    if apps:apps.append('English' if zh else '中文')
     title=menu['label']
     if not apps:
-        lines=[fit(title,23)]+[fit(row,23) for row in menu['lcd']]+['> back','  home']
+        lines=[fit(title,23)]+[fit(row,23) for row in menu['lcd']]+(['> 返回','  首页'] if zh else ['> back','  home'])
     else:
         right=f"01/{len(apps):02d}"
-        lines=[fit(title,22-len(right)).ljust(23-len(right))+right,'-'*23]
-        small=all(len(a['label'])<=10 for a in apps)
+        lines=[pad(fit(title,22-len(right)),23-len(right))+right]
+        small=all(width(a)<=10 for a in apps)
         def entry(i):
             if i>=len(apps):return ''
-            return ('>' if i==0 else ' ')+fit(apps[i]['label'],10 if small else 22)
+            return ('>' if i==0 else ' ')+fit(apps[i],10 if small else 22)
         if small:
-            lines.extend(entry(i).ljust(12)+entry(i+1) for i in range(0,min(8,len(apps)),2))
+            lines.extend(pad(entry(i),12)+entry(i+1) for i in range(0,min(10,len(apps)),2))
         else:
-            lines.extend(entry(i) for i in range(min(4,len(apps))))
-    path=[]
-    for row, text in enumerate(lines):
-        assert len(text)<=23, text
-        for col, ch in enumerate(text):
-            for y, bits in enumerate(FONT[ch]):
-                for x in range(5):
-                    if bits & (16 >> x):
-                        path.append(f'M{4*(5+col*6+x)} {4*(3+row*10+y)}h3.75v3.75h-3.75z')
-    return f'<path fill="{ON}" d="{"".join(path)}"/>'
+            lines.extend(entry(i) for i in range(min(5,len(apps))))
+    path,extra=[],[]
+    for row,text in enumerate(lines):
+        assert width(text)<=23,text
+        col=0
+        for ch in text:
+            wide=ord(ch)>=128
+            unit=3 if wide else 4
+            size=unit-.25
+            x0=20+col*24+(5 if wide else 0)
+            y0=row*40+(9 if wide else 12)
+            if ch not in FONT:
+                extra.append(f'<text x="{x0}" y="{y0+30}" font-size="34" fill="{ON}">{html.escape(ch)}</text>')
+            w=12 if wide else 5
+            for y,bits in enumerate(FONT.get(ch,())):
+                for x in range(w):
+                    if bits & (1<<(w-1-x)):
+                        path.append(f'M{x0+unit*x} {y0+unit*y}h{size}v{size}h-{size}z')
+            col+=2 if wide else 1
+    return f'<path fill="{ON}" d="{"".join(path)}"/>'+''.join(extra)
 
 
 def make(apps, mobile=False, cover=False):
@@ -117,6 +144,7 @@ def make(apps, mobile=False, cover=False):
     return ''.join(art)
 
 
-def build(apps):
+def build(apps,english):
+    (ASSETS/"console-en.svg").write_text(make(english,cover=True),encoding="utf-8")
     for name, mobile, cover in [('console',False,True),('shell',False,False),('portrait',True,False)]:
         (ASSETS/(name+'.svg')).write_text(make(apps,mobile,cover),encoding='utf-8')

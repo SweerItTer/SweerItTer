@@ -7,6 +7,17 @@
     "",
     "AI 写完一段代码的工夫，可能还不够我把它读一遍。活儿交了，提交记录里是我的名字。偶尔也会有点不甘心，我最想弄懂的那部分，反倒没来得及看。"
   ],
+  "zh": {
+    "label": "项目"
+  },
+  "en": {
+    "md": [
+      "I like chasing a frame all the way from the camera to the screen. If I can cut out one memory copy along the way, it was worth the trouble.",
+      "",
+      "AI can finish a piece of code before I've even read it through. The work ships with my name on the commit. What still bothers me is that the part I most wanted to understand is often the part I never got time to look at."
+    ],
+    "intro": "I'm MouJ. I work on embedded Linux in C and C++. Lately I've been writing grep from scratch to learn Rust."
+  },
   "items": [
     {
       "label": "EdgeVision",
@@ -27,15 +38,38 @@
         "| --- | ---: | ---: | ---: | ---: |",
         "| 次数 | 18 | 3 | 3 | 4 |"
       ],
+      "en": {
+        "caption": "Capture, inference and display on RK356x",
+        "md": [
+          "## EdgeVision",
+          "",
+          "On one board I wired up camera capture, inference, recording and HDMI output. Unplug the monitor while recording, then plug it back in. Only the display needs to restart.",
+          "",
+          "I timed 28 runs at 4K, 30 fps. Camera-to-screen latency ranged from 80 to 170 ms.",
+          "",
+          "| Delay (ms) | 80 | 90 | 160 | 170 |",
+          "| --- | ---: | ---: | ---: | ---: |",
+          "| Runs | 18 | 3 | 3 | 4 |"
+        ]
+      },
       "items": [
         {
           "label": "Open GitHub",
-          "url": "https://github.com/SweerItTer/EdgeVision-app"
+          "url": "https://github.com/SweerItTer/EdgeVision-app",
+          "zh": {
+            "label": "打开 GitHub"
+          }
         },
         {
           "label": "Test log",
           "caption": "测试记录",
-          "url": "https://github.com/SweerItTer/EdgeVision-app#当前性能指标"
+          "url": "https://github.com/SweerItTer/EdgeVision-app#当前性能指标",
+          "zh": {
+            "label": "测试记录"
+          },
+          "en": {
+            "caption": "Latency measurements"
+          }
         }
       ]
     },
@@ -47,6 +81,9 @@
         "V4L2 / RGA / MPP / DRM",
         "Shared DMA-BUF"
       ],
+      "zh": {
+        "lcd": ["V4L2 / RGA / MPP / DRM", "共享 DMA-BUF"]
+      },
       "md": [
         "## utilsCore",
         "",
@@ -54,10 +91,23 @@
         "",
         "同一帧交给显示和编码两边用，谁还在读、什么时候才能交还给相机，这些事都得说清楚。"
       ],
+      "en": {
+        "caption": "A library for getting frames from capture to display",
+        "md": [
+          "## utilsCore",
+          "",
+          "Capture, format conversion, encoding and display are separate modules. I pass frames between them using `DMA-BUF`.",
+          "",
+          "The display and the encoder can both be reading the same frame. I need to know when each one is done before I give the buffer back to the camera."
+        ]
+      },
       "items": [
         {
           "label": "Open GitHub",
-          "url": "https://github.com/SweerItTer/utilsCore"
+          "url": "https://github.com/SweerItTer/utilsCore",
+          "zh": {
+            "label": "打开 GitHub"
+          }
         }
       ]
     },
@@ -76,10 +126,29 @@
         "",
         "把移植时要一起对照的三个文件留在一处。碰上相同的板子和传感器，可以从这里开始看。"
       ],
+      "zh": {
+        "lcd": [
+          "RK3566 / IMX415",
+          "驱动 / 设备树 / IQ"
+        ]
+      },
+      "en": {
+        "caption": "Camera porting notes and files for the Taishan Pi",
+        "md": [
+          "## IMX415",
+          "",
+          "The camera driver, device tree and IQ file I used to bring up an IMX415 on the Taishan Pi.",
+          "",
+          "I kept the three files together because I had to keep checking them against each other. If you have the same board and sensor, start here."
+        ]
+      },
       "items": [
         {
           "label": "Open GitHub",
-          "url": "https://github.com/SweerItTer/imx415_about"
+          "url": "https://github.com/SweerItTer/imx415_about",
+          "zh": {
+            "label": "打开 GitHub"
+          }
         }
       ]
     },
@@ -98,10 +167,29 @@
         "",
         "这是我写上位机时做的东西。后来我顺着窗口里的那幅画面，一路往采集和显示的底层摸。"
       ],
+      "zh": {
+        "lcd": [
+          "C++ / Qt",
+          "工业相机"
+        ]
+      },
+      "en": {
+        "caption": "Live industrial camera feeds in Qt",
+        "md": [
+          "## MVS_Subdevelop",
+          "",
+          "One interface for cameras from different vendors. Find a device, adjust capture settings and preview its feed.",
+          "",
+          "I started with the desktop app. Then I followed the picture in that window all the way back to the capture and display code."
+        ]
+      },
       "items": [
         {
           "label": "Open GitHub",
-          "url": "https://github.com/SweerItTer/MVS_Subdevelop"
+          "url": "https://github.com/SweerItTer/MVS_Subdevelop",
+          "zh": {
+            "label": "打开 GitHub"
+          }
         }
       ]
     },
@@ -120,10 +208,29 @@
         "",
         "我给字符串插入了颜色控制码，却还拿原来的下标改下一处。把匹配区间排好序，**倒过来改**，前面的下标就不用跟着变了。"
       ],
+      "zh": {
+        "lcd": [
+          "Rust / 命令行",
+          "高亮匹配"
+        ]
+      },
+      "en": {
+        "caption": "Learning Rust by writing grep",
+        "md": [
+          "## rust-grep-demo",
+          "",
+          "As soon as I highlighted the first match, all the offsets after it were wrong.",
+          "",
+          "I had inserted color codes into the string, then kept using the original offsets. Sorting the matches and editing **from the end** left the earlier offsets intact."
+        ]
+      },
       "items": [
         {
           "label": "Open GitHub",
-          "url": "https://github.com/SweerItTer/rust-grep-demo"
+          "url": "https://github.com/SweerItTer/rust-grep-demo",
+          "zh": {
+            "label": "打开 GitHub"
+          }
         }
       ]
     },
@@ -141,37 +248,96 @@
         "原来用的 NFS 工具年头太久，已经没人维护了。索性试着用 Rust 写一个，方便开发板挂载 Windows 上的目录。",
         "",
         "折腾过配置校验，也改过端口冲突时的处理。"
-      ]
+      ],
+      "zh": {
+        "lcd": [
+          "Rust / Windows",
+          "NFS 服务端"
+        ]
+      },
+      "en": {
+        "caption": "Writing an NFS tool for Windows in Rust",
+        "md": [
+          "## RustNFS",
+          "",
+          "The NFS tool I used was old and unmaintained. I tried writing my own in Rust so I could mount a Windows directory on a development board.",
+          "",
+          "I also worked on config validation and handling port conflicts."
+        ]
+      }
     },
     {
       "label": "Archive",
       "id": "archive",
       "caption": "追番、下载器、上位机和光标拖尾",
       "md": "## 旧硬盘\n\n追番、下载器、上位机和光标拖尾。",
+      "zh": {
+        "label": "旧硬盘"
+      },
+      "en": {
+        "caption": "Watchlists, downloads, a desktop app and cursor trails",
+        "md": [
+          "## The old drive",
+          "",
+          "Watchlists, a downloader, a camera app and a cursor trail."
+        ]
+      },
       "items": [
         {
           "label": "Bilibili to Bangumi",
           "caption": "把 B 站追番列表迁到 Bangumi",
           "md": "## Bilibili2Bangumi\n\n把 B 站追番列表迁到 Bangumi",
-          "url": "https://github.com/SweerItTer/Bilibili2Bangumi"
+          "url": "https://github.com/SweerItTer/Bilibili2Bangumi",
+          "en": {
+            "caption": "Move a Bilibili watchlist to Bangumi.",
+            "md": [
+              "## Bilibili2Bangumi",
+              "",
+              "Move a Bilibili watchlist to Bangumi."
+            ]
+          }
         },
         {
           "label": "OxideTerm #915",
           "caption": "我给终端提的光标拖尾建议",
           "md": "## OxideTerm #915\n\n我给终端提的光标拖尾建议",
-          "url": "https://github.com/AnalyseDeCircuit/oxideterm/issues/915"
+          "url": "https://github.com/AnalyseDeCircuit/oxideterm/issues/915",
+          "en": {
+            "caption": "My suggestion for a terminal cursor trail.",
+            "md": [
+              "## OxideTerm #915",
+              "",
+              "My suggestion for a terminal cursor trail."
+            ]
+          }
         },
         {
           "label": "FaceRecognition",
           "caption": "用 Qt 做的人脸识别上位机",
           "md": "## FaceRecognition\n\n用 Qt 做的人脸识别上位机",
-          "url": "https://github.com/SweerItTer/facerecognition"
+          "url": "https://github.com/SweerItTer/facerecognition",
+          "en": {
+            "caption": "A Qt desktop app for face recognition.",
+            "md": [
+              "## FaceRecognition",
+              "",
+              "A Qt desktop app for face recognition."
+            ]
+          }
         },
         {
           "label": "Anime Downloader",
           "caption": "Rust 命令行下载器，支持合并音视频、保存字幕和弹幕",
           "md": "## BilibiliAnimeDownloader\n\nRust 命令行下载器，支持合并音视频、保存字幕和弹幕",
-          "url": "https://github.com/SweerItTer/BilibiliAnimeDownloader"
+          "url": "https://github.com/SweerItTer/BilibiliAnimeDownloader",
+          "en": {
+            "caption": "A Rust CLI that merges audio and video and saves subtitles and on-screen comments.",
+            "md": [
+              "## BilibiliAnimeDownloader",
+              "",
+              "A Rust CLI that merges audio and video and saves subtitles and on-screen comments."
+            ]
+          }
         }
       ]
     },
@@ -191,6 +357,26 @@
         "- 拐去西街",
         "- 回家，换上楼道的灯泡"
       ],
+      "zh": {
+        "label": "灯泡",
+        "readLabel": "故事开头"
+      },
+      "en": {
+        "caption": "A story with two endings",
+        "md": [
+          "## The light bulb",
+          "",
+          "> Got a spare bulb? The one at my stall blew again.",
+          ">",
+          "> — The wonton stall on West Street",
+          "",
+          "There's one in my bag. I was going to put it in the stairwell at home tonight.",
+          "",
+          "- Take a detour to West Street",
+          "- Go home and change the bulb in the stairwell"
+        ]
+      },
+      "readLabel": "Story",
       "items": [
         {
           "label": "West street",
@@ -205,7 +391,22 @@
             "楼下，摊主一手扶着车把，一手举着手电。",
             "",
             "“你上去吧。等你家灯亮了我再走。”"
-          ]
+          ],
+          "zh": {
+            "label": "拐去西街"
+          },
+          "en": {
+            "caption": "Take a detour to West Street",
+            "md": [
+              "![The lights come on at the wonton stall on West Street.](assets/west.svg)",
+              "",
+              "After closing time, you help the vendor push the cart back into the courtyard. Halfway up the dark stairs, the steps light up.",
+              "",
+              "Downstairs, the vendor has one hand on the cart and a flashlight in the other.",
+              "",
+              "“Go on up. I'll wait till I see your light.”"
+            ]
+          }
         },
         {
           "label": "Go home",
@@ -220,7 +421,22 @@
             "你探头往下看，摊主正往门口支折叠桌。",
             "",
             "“西街太黑，借你们这盏灯用一晚。还是不放香菜？”"
-          ]
+          ],
+          "zh": {
+            "label": "回家换灯泡"
+          },
+          "en": {
+            "caption": "Change the bulb in the stairwell",
+            "md": [
+              "![The wonton cart by the brightly lit stairwell.](assets/home.svg)",
+              "",
+              "It's nearly eleven. The smell of chopped scallions drifts up the stairs.",
+              "",
+              "You lean out. The vendor is setting up a folding table at the entrance.",
+              "",
+              "“Too dark on West Street. Mind if I borrow your light tonight? No cilantro, right?”"
+            ]
+          }
         },
         {
           "label": "Notes",
@@ -231,7 +447,20 @@
             "一直很羡慕九十年代在 BB 机上搓游戏的那群大佬，先在 README 里过把瘾。",
             "",
             "我还在做一个文字沙盒 Dual World Sandbox。希望过了很久，街坊们还记得你把灯泡装在了哪儿。"
-          ]
+          ],
+          "zh": {
+            "label": "创作手记"
+          },
+          "en": {
+            "caption": "Author's notes",
+            "md": [
+              "## Notes",
+              "",
+              "I've always admired the people who made games on pagers back in the '90s. I wanted to try something like that in a README.",
+              "",
+              "I'm also working on a text sandbox, Dual World Sandbox. Years from now, I want the neighbors to remember where you put that light bulb."
+            ]
+          }
         }
       ]
     }

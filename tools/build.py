@@ -1,5 +1,6 @@
 """用 docs/menu.json 更新 README、封面、Pages 和单文件版。Python 3.8+，无需联网。"""
 import base64
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -25,7 +26,7 @@ def write(path,text):
     path.write_bytes(text.encode('utf-8'))
 
 
-def parse(source):
+def parse(source,lang="zh"):
     data = json.loads(source.strip() or '{}')
     if isinstance(data,list):
         data={'items':data}
@@ -34,16 +35,22 @@ def parse(source):
             raw={'label':raw}
         if not isinstance(raw,dict):
             raise ValueError(at+' 需要对象')
+        raw=dict(raw)
+        id_label=raw.get('label') or raw.get('en',{}).get('label') or raw.get('zh',{}).get('label') or 'Item '+str(num)
+        for key in ('label','lcd','caption','md','readLabel'):
+            other='en' if lang=='zh' else 'zh'
+            base=raw.get(key,raw.get(other,{}).get(key))
+            raw[key]=raw.get(lang,{}).get(key,base)
         def string(field, default=''):
             v=raw.get(field) if raw.get(field) is not None else ''
             if not isinstance(v,str): raise ValueError(at+'.'+field+' 需要字符串')
             return v.strip() or default
-        label=string('label',f'Item {num}' if num else 'Projects')
+        label=string('label',('项目 ' if lang=='zh' else 'Item ')+str(num) if num else ('项目' if lang=='zh' else 'Projects'))
         lines=raw.get('lcd') or []
         if isinstance(lines,str): lines=lines.splitlines()
         if not isinstance(lines,list) or len(lines)>2: raise ValueError(at+'.lcd 最多两行')
         for s in [label]+lines:
-            if not isinstance(s,str) or set(s)-set(hardware.FONT): raise ValueError(at+' 点阵屏请使用 ASCII 字符')
+            if not isinstance(s,str) or not s.isprintable():raise ValueError(at+' 请使用可见文字')
         md=raw.get('md') if raw.get('md') is not None else ''
         if isinstance(md,list): md='\n'.join(md)
         if not isinstance(md,str):raise ValueError(at+'.md 需要文字或逐行数组')
@@ -57,25 +64,31 @@ def parse(source):
             raise ValueError(at+' 请把完整 HTTP(S) 地址放在独立选项内')
         children=[visit(x,at+f'.items[{i}]',i+1) for i,x in enumerate(items)]
         if len(set(c['id'] for c in children))!=len(children): raise ValueError(at+' 同级名称重复，请加不同的 id')
-        return dict(label=label,id=string('id',label),caption=string('caption'),md=md,lcd=lines,items=children,url=url)
+        return dict(label=label,lang=lang,readLabel=string('readLabel','笔记' if lang=='zh' else 'Notes'),id=string('id',id_label),caption=string('caption'),md=md,lcd=lines,items=children,url=url)
     result=visit(data)
-    result.update(name=data.get('name','SweerItTer'),intro=data.get('intro',''))
+    result.update(name=data.get('name','SweerItTer'),intro=data.get(lang,{}).get('intro',data.get('intro','')))
     return data,result
 
 
 def render(menu,mode):
+    en=menu['lang']=='en'
     out=['# '+esc(menu['name'])]
     if menu['intro']:out.append(esc(menu['intro']))
     if mode!='solo':
-        out.append('[![点击打开掌机](./docs/assets/console.svg)]('+PAGES+')')
-        out.append('[打开掌机]('+PAGES+')　<sub>四向移动，中心确认。长按中心可切换明暗。</sub>')
+        url=PAGES+('?lang=en' if en else '')
+        if en:
+            out.append('[![Play the console](./docs/assets/console-en.svg)]('+url+')')
+            out.append('[Play]('+url+') · [中文](./README.md)　<sub>Use the rim to move and the center to select. Notes and language are on the bottom row.</sub>')
+        else:
+            out.append('[![点击打开掌机](./docs/assets/console.svg)]('+url+')')
+            out.append('[打开掌机]('+url+') · [English](./README.en.md)　<sub>圆盘四向移动，中心确认。最后一行是笔记和语言切换。</sub>')
     def md(node):
         def img(match):
             return '' if mode=='solo' else '!['+match[1]+'](./docs/'+match[2]+')'
         s=IMAGE.sub(img,node['md']).strip()
         if s:out.append(s)
     def caption(node):
-        return esc(node['label'])+('　'+esc(node['caption']) if node['caption'] else '')
+        return esc(node['label'])+('　'+esc(node['caption']) if node['caption'] and node['caption']!=node['label'] else '')
     def children(node):
         for child in node['items']:
             label=caption(child)
@@ -91,7 +104,7 @@ def render(menu,mode):
             children(child)
             out.append('</details>')
     if menu['items']:
-        out.append('<details>\n<summary><strong>'+esc(menu['label'])+'</strong>　<sub>在这里展开目录</sub></summary>')
+        out.append('<details>\n<summary><strong>'+esc(menu['label'])+'</strong>　<sub>'+('Browse projects here' if en else '在这里展开目录')+'</sub></summary>')
         children(menu)
         out.append('</details>')
     md(menu)
@@ -102,10 +115,14 @@ def inline(page):
     def data_file(path):
         data=base64.b64encode(path.read_bytes()).decode('ascii')
         return 'data:'+MIME[path.suffix.lower()]+';base64,'+data
-    page=page.replace('<link rel="stylesheet" href="style.css">','<style>'+read(SITE/'style.css')+'</style>')
+    page=re.sub(r'<link rel="preload" [^>]+>','',page)
+    font='data:font/woff2;base64,'+base64.b64encode((ART/'lcd-12.woff2').read_bytes()).decode('ascii')
+    license=read(ART/'font-LICENSE.txt').replace('*/','* /')
+    style=read(SITE/'style.css').replace('assets/lcd-12.woff2',font)
+    page=page.replace('<link rel="stylesheet" href="style.css">','<style>/*'+license+'*/'+style+'</style>')
     page=re.sub(r'(?<=")assets/(shell|portrait)\.svg',lambda m:data_file(ART/(m[1]+'.svg')),page)
     images={'assets/'+f.name:data_file(f) for f in sorted(ART.iterdir())
-            if f.suffix.lower() in MIME and f.name not in {'shell.svg','portrait.svg','console.svg'}}
+            if f.suffix.lower() in MIME and f.name not in {'shell.svg','portrait.svg','console.svg','console-en.svg'}}
     license_text=read(SITE/'lib/marked-LICENSE.md').replace('*/','* /')
     for filename in ['lib/marked.umd.js','model.js','markdown.js','system.js']:
         code=read(SITE/filename)
@@ -118,14 +135,21 @@ def inline(page):
 
 
 def main():
-    data,menu=parse(read(SITE/'menu.json'))
-    hardware.build(menu)
-    parts={'NAME':esc(menu['name']),'FONT':json.dumps(hardware.FONT),
+    source=read(SITE/'menu.json')
+    data,menu=parse(source)
+    _,english=parse(source,'en')
+    hardware.build(menu,english)
+    write(ROOT/'README.en.md',render(english,'github'))
+    parts={'NAME':esc(menu['name']),'FONT':json.dumps(hardware.FONT,ensure_ascii=False,separators=(",",":")),
            'DATA':json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')}
     page=re.sub('@@(NAME|FONT|DATA)@@',lambda m:parts[m[1]],read(ROOT/'tools/layout.html.in'))
     offline=inline(page)
     for suffix,mode in [('', 'github'),('-solo','solo')]:
         write(ROOT/('README'+suffix+'.md'),render(menu,mode))
+    def version(match):
+        digest=hashlib.sha256((SITE/match[2]).read_bytes()).hexdigest()[:10]
+        return match[1]+match[2]+'?v='+digest+'"'
+    page=re.sub(r'(<(?:script src|link rel="stylesheet" href)=")([a-zA-Z0-9./_-]+)"',version,page)
     write(SITE/'index.html',page)
     with zipfile.ZipFile(ROOT/'SweerItTer-offline.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         item=zipfile.ZipInfo('SweerItTer.html')

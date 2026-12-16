@@ -4,10 +4,10 @@
 
 [![点击打开掌机](./docs/assets/console.svg)](https://sweeritter.github.io/console/)
 
-[打开掌机](https://sweeritter.github.io/console/)　<sub>四向移动，中心确认。长按中心可切换明暗。</sub>
+[打开掌机](https://sweeritter.github.io/console/) · [English](./README.en.md)　<sub>圆盘四向移动，中心确认。最后一行是笔记和语言切换。</sub>
 
 <details>
-<summary><strong>Projects</strong>　<sub>在这里展开目录</sub></summary>
+<summary><strong>项目</strong>　<sub>在这里展开目录</sub></summary>
 
 <details>
 <summary>EdgeVision　RK356x 上的采集、推理和显示</summary>
@@ -22,9 +22,9 @@
 | --- | ---: | ---: | ---: | ---: |
 | 次数 | 18 | 3 | 3 | 4 |
 
-[Open GitHub](https://github.com/SweerItTer/EdgeVision-app)
+[打开 GitHub](https://github.com/SweerItTer/EdgeVision-app)
 
-[Test log　测试记录](https://github.com/SweerItTer/EdgeVision-app#当前性能指标)
+[测试记录](https://github.com/SweerItTer/EdgeVision-app#当前性能指标)
 
 </details>
 
@@ -37,7 +37,7 @@
 
 同一帧交给显示和编码两边用，谁还在读、什么时候才能交还给相机，这些事都得说清楚。
 
-[Open GitHub](https://github.com/SweerItTer/utilsCore)
+[打开 GitHub](https://github.com/SweerItTer/utilsCore)
 
 </details>
 
@@ -50,7 +50,7 @@
 
 把移植时要一起对照的三个文件留在一处。碰上相同的板子和传感器，可以从这里开始看。
 
-[Open GitHub](https://github.com/SweerItTer/imx415_about)
+[打开 GitHub](https://github.com/SweerItTer/imx415_about)
 
 </details>
 
@@ -63,7 +63,7 @@
 
 这是我写上位机时做的东西。后来我顺着窗口里的那幅画面，一路往采集和显示的底层摸。
 
-[Open GitHub](https://github.com/SweerItTer/MVS_Subdevelop)
+[打开 GitHub](https://github.com/SweerItTer/MVS_Subdevelop)
 
 </details>
 
@@ -76,7 +76,7 @@
 
 我给字符串插入了颜色控制码，却还拿原来的下标改下一处。把匹配区间排好序，**倒过来改**，前面的下标就不用跟着变了。
 
-[Open GitHub](https://github.com/SweerItTer/rust-grep-demo)
+[打开 GitHub](https://github.com/SweerItTer/rust-grep-demo)
 
 </details>
 
@@ -92,7 +92,7 @@
 </details>
 
 <details>
-<summary>Archive　追番、下载器、上位机和光标拖尾</summary>
+<summary>旧硬盘　追番、下载器、上位机和光标拖尾</summary>
 
 ## 旧硬盘
 
@@ -109,7 +109,7 @@
 </details>
 
 <details>
-<summary>Lamp　灯泡</summary>
+<summary>灯泡</summary>
 
 ## 灯泡
 
@@ -123,7 +123,7 @@
 - 回家，换上楼道的灯泡
 
 <details>
-<summary>West street　拐去西街</summary>
+<summary>拐去西街</summary>
 
 ![西街的馄饨摊亮起了灯。](./docs/assets/west.svg)
 
@@ -136,7 +136,7 @@
 </details>
 
 <details>
-<summary>Go home　回家，换上楼道的灯泡</summary>
+<summary>回家换灯泡　回家，换上楼道的灯泡</summary>
 
 ![馄饨车停在亮着灯的楼道口。](./docs/assets/home.svg)
 
@@ -149,7 +149,7 @@
 </details>
 
 <details>
-<summary>Notes　创作手记</summary>
+<summary>创作手记</summary>
 
 ## 创作手记
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="MouJ 的嵌入式视觉项目、Rust 练习和《灯泡》。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <title>@@NAME@@</title>
 <script>
 try {
@@ -13,6 +13,7 @@ try {
   if (mode === 'dark' || mode === 'light') document.documentElement.dataset.theme = mode;
 } catch {}
 </script>
+<link rel="preload" href="assets/lcd-12.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,17 +24,17 @@ try {
             <img src="assets/shell.svg" alt="" draggable="false">
         </picture>
         <div class="lcd">
-            <svg id="menu" viewBox="0 0 588 252" aria-hidden="true"><path id="pixels"/></svg>
+            <svg id="menu" viewBox="0 0 588 252" aria-hidden="true"><path id="pixels"/><g id="pixelsExtra"/></svg>
             <div id="reader" hidden>
                 <article id="text"></article>
-                <svg viewBox="0 0 588 40" aria-hidden="true"><path id="pager"/></svg>
+                <svg viewBox="0 0 588 40" aria-hidden="true"><path id="pager"/><g id="pagerExtra"/></svg>
             </div>
             <p id="notice" role="status" hidden></p>
-            <noscript>请打开 JavaScript 后再试。</noscript>
+            <noscript>请启用 JavaScript / Enable JavaScript.</noscript>
         </div>
-        <button type="button" id="pad" aria-describedby="guide" aria-label="圆盘，四向移动，中心确认。长按中心打开菜单和主题选项。也可用方向键、回车和 Esc。"></button>
+        <button type="button" id="pad" aria-describedby="guide" aria-label="圆盘 / Dial"></button>
     </div>
-    <p id="guide" class="sr">点圆盘边缘移动，点中心确认，长按中心打开菜单。</p>
+    <p id="guide" class="sr"></p>
     <input type="file" id="configFile" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true">
     <output id="announce" class="sr" aria-live="polite"></output>
 </main>

@@ -1,0 +1,60 @@
+:root{color-scheme:light;--surface:#f6f6f3;--ink:#252826;--muted:#5f655e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.8 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+main{width:min(960px,calc(100% - 80px));margin:0 auto;padding:clamp(32px,8vh,88px) 0 60px}
+h1,h2,p,figure{margin:0}
+header{margin-bottom:30px}
+h1{font:700 28px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:-.055em}
+header p{margin-top:12px}
+.device{position:relative;isolation:isolate;aspect-ratio:960/344;width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.device::before{position:absolute;content:"";inset:3% 1% .6%;z-index:-1;box-shadow:0 13px 28px -8px #12141238,0 4px 8px #12141147;border-radius:3.8%/10%}
+.shell,.shell img{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.lcd{position:absolute;display:block;left:4.16666667%;top:12.20930233%;width:61.25%;height:73.25581395%;pointer-events:none}
+#pad{position:absolute;display:block;left:82.70833333%;top:49.12790698%;transform:translate(-50%,-50%);width:29.375%;aspect-ratio:1;border-radius:50%;margin:0;padding:0;border:0;color:inherit;cursor:pointer;background:transparent;appearance:none;outline:0;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad:focus-visible{outline:2px solid #cdd1c7;outline-offset:2px}
+#pad::before{content:"";position:absolute;inset:3.12%;border-radius:50%;pointer-events:none;transition:opacity .13s;opacity:0;background:radial-gradient(ellipse at var(--x,50%) var(--y,50%),#07080b40,transparent 65%);box-shadow:inset 0 2px 4px #0007}
+#pad.pressed::before{opacity:1;transition:none}
+#pad.held::before{background:radial-gradient(ellipse at 50% 50%,#fff2,transparent 64%);opacity:1}
+#guide{margin:21px auto 0;text-align:center;font-size:14px;color:var(--muted);line-height:1.7}
+article{margin-top:34px;max-width:49em;line-height:1.95}
+article p+p,article h2+p,article figure+p{margin-top:12px}
+article h2{font:600 19px/1.4 ui-monospace,Consolas,monospace}
+article figure{margin:0 0 12px}
+article img{display:block;width:100%;height:auto;image-rendering:pixelated}
+article .from{font-size:.9em;color:var(--muted)}
+article .source{font:14px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;user-select:text}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){main{width:calc(100% - 42px)}}
+@media(max-width:640px){
+ main{width:min(440px,calc(100% - 32px));padding:26px 0 42px}
+ body{font-size:15px;line-height:1.72}
+ h1{font-size:23px}header{margin-bottom:18px}header p{margin-top:9px}
+ .device{aspect-ratio:668/680}.device::before{border-radius:5.3%}
+ .lcd{left:5.98802395%;top:6.17647059%;width:88.0239521%;height:37.05882353%}
+ #pad{left:50%;top:70%;width:42.21556886%}
+ #guide{font-size:13px;margin-top:16px}
+ article{margin-top:23px;line-height:1.85}article p+p{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){#pad::before{transition:none}}
+[hidden]{display:none!important}
+article{overflow-wrap:anywhere}
+article:empty{display:none}
+article>:first-child{margin-top:0}
+article>:last-child{margin-bottom:0}
+article h1,article h2,article h3,article h4{font:600 19px/1.45 ui-monospace,Consolas,monospace;margin:1.25em 0 .65em;letter-spacing:0}
+article h1{font-size:22px}
+article h3,article h4{font-size:16px}
+article p,article blockquote,article pre,article table,article ol,article ul{margin:0 0 .82em}
+article ul,article ol{padding-left:1.5em}
+article blockquote{border-left:3px solid #adb6a4;padding-left:1em;color:#4f584d}
+article code{font:.93em/1.6 ui-monospace,Consolas,monospace;background:#e4e8de;padding:.08em .3em;border-radius:3px}
+article pre{overflow-x:auto;background:#e4e8de;padding:14px 18px;line-height:1.55}
+article pre code{padding:0}
+article hr{border:0;border-bottom:1px solid #c6ccc1}
+article table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.93em;font-variant-numeric:tabular-nums}
+article th,article td{border:1px solid #c6ccc1;min-width:2em;padding:.28em 1em;text-align:left}
+article th{background:#e4e8de}
+article .reference{border-bottom:1px dotted currentColor}
+#guide.error{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+#pad.drag{outline:3px solid #bdc6ad;outline-offset:-7px}
+@media(max-width:640px){article th,article td{padding:.18em .52em}}
